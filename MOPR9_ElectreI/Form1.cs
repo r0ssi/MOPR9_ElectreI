@@ -11,18 +11,23 @@ namespace MOPR9_ElectreI
             dgV_Soglasie.ColumnCount = 4;
             dgV_Nesoglasie.RowCount = 4;
             dgV_Nesoglasie.ColumnCount = 4;
-            dgV_Alternativa.Rows[0].Cells[0].Value = 180;
-            dgV_Alternativa.Rows[0].Cells[1].Value = 70;
+
+            dgV_Alternativa.Rows[0].Cells[0].Value = 280;
+            dgV_Alternativa.Rows[0].Cells[1].Value = 50;
             dgV_Alternativa.Rows[0].Cells[2].Value = 10;
-            dgV_Alternativa.Rows[1].Cells[0].Value = 170;
-            dgV_Alternativa.Rows[1].Cells[1].Value = 40;
-            dgV_Alternativa.Rows[1].Cells[2].Value = 15;
-            dgV_Alternativa.Rows[2].Cells[0].Value = 160;
-            dgV_Alternativa.Rows[2].Cells[1].Value = 55;
+
+            dgV_Alternativa.Rows[1].Cells[0].Value = 200;
+            dgV_Alternativa.Rows[1].Cells[1].Value = 50;
+            dgV_Alternativa.Rows[1].Cells[2].Value = 60;
+
+            dgV_Alternativa.Rows[2].Cells[0].Value = 180;
+            dgV_Alternativa.Rows[2].Cells[1].Value = 80;
             dgV_Alternativa.Rows[2].Cells[2].Value = 20;
+
             dgV_Alternativa.Rows[3].Cells[0].Value = 150;
-            dgV_Alternativa.Rows[3].Cells[1].Value = 50;
-            dgV_Alternativa.Rows[3].Cells[2].Value = 25;
+            dgV_Alternativa.Rows[3].Cells[1].Value = 120;
+            dgV_Alternativa.Rows[3].Cells[2].Value = 50;
+
             nud_w1.Text = "3";
             nud_w2.Text = "2";
             nud_w3.Text = "1";
@@ -36,98 +41,74 @@ namespace MOPR9_ElectreI
 
         public void Row_Compare_MC(int[,] mtr)
         {
-            int c1 = 0;
-            int c2 = 0;
-            int n = 0; //Номер строки 
-            double sum_w = w[0] + w[1] + w[2]; //Сумма весов 
+            double sum_w = w[0] + w[1] + w[2]; // Сумма весов 
+
             for (int i = 0; i < 4; i++)
             {
                 for (int i1 = 0; i1 < 4; i1++)
                 {
-                    if ((i1 == 0) & (i == 0) & (n == 0)) continue;
-                    if (((i1 == 1) & (i == 1) & (n == 1))) continue;
-                    if (((i1 == 2) & (i == 2) & (n == 2))) continue;
-                    if ((i1 == 3) & (i == 3) & (n == 3)) continue;
+                    // Главная диагональ: сравнение альтернативы самой с собой
+                    if (i == i1)
+                    {
+                        C_matrix[i, i1] = 0.0;
+                        continue;
+                    }
+
                     int sum_row = 0;
                     for (int j = 0; j < 3; j++)
                     {
+                        // Так как критерии на минимизацию, i лучше или равна i1, если её значение МЕНЬШЕ или РАВНО
                         if (mtr[i, j] <= mtr[i1, j])
                         {
                             sum_row += w[j];
                         }
                     }
-                    if (c2 > 3)
-                    {
-                        c1 += 1;
-                        c2 = 0;
-                    }
-                    if (c1 == c2)
-                    {
-                        C_matrix[c1, c2] = 0;
-                        c2 += 1;
-                    }
-                    C_matrix[c1, c2] = sum_row / sum_w;
-                    c2 += 1;
+                    C_matrix[i, i1] = sum_row / sum_w;
                 }
-                n += 1;
             }
         }
 
         public void Row_Compare_MD(int[,] mtr)
         {
-            int c1 = 0;
-            int c2 = 0;
-            int n = 0; //Номер строки 
-            double[] d = new double[3]; //Индекс несогласия 
-            double res = 0.0;
+            double[] d = new double[3]; // Индексы несогласия по критериям
+
             for (int i = 0; i < 4; i++)
             {
                 for (int i1 = 0; i1 < 4; i1++)
                 {
-                    if ((i1 == 0) & (i == 0) & (n == 0)) continue;
-                    if (((i1 == 1) & (i == 1) & (n == 1))) continue;
-                    if (((i1 == 2) & (i == 2) & (n == 2))) continue;
-                    if ((i1 == 3) & (i == 3) & (n == 3)) continue;
-                    Array.Clear(d, 0, 2);
+                    if (i == i1)
+                    {
+                        D_matrix[i, i1] = 0.0;
+                        continue;
+                    }
+
+                    Array.Clear(d, 0, d.Length); // Корректная очистка всех 3-х элементов
+
                     for (int j = 0; j < 3; j++)
                     {
+                        // Проверяем, если i хуже чем i1 (значение больше, так как минимизация)
                         if (mtr[i, j] > mtr[i1, j])
                         {
-                            res = (mtr[i, j] - mtr[i1, j]) / L[j];
-                            d[j] = res;
+                            d[j] = (double)(mtr[i, j] - mtr[i1, j]) / L[j];
                         }
                     }
-                    if (c2 > 3)
-                    {
-                        c1 += 1;
-                        c2 = 0;
-                    }
-                    if (c1 == c2)
-                    {
-                        D_matrix[c1, c2] = 0;
-                        c2 += 1;
-                    }
-                    D_matrix[c1, c2] = d.Max();
-                    c2 += 1;
+                    D_matrix[i, i1] = d.Max();
                 }
-                n += 1;
             }
         }
 
         //Создание матриц согласия и несогласия 
         private void btn_Create_Mtrxs_Click(object sender, EventArgs e)
         {
-            if ((Convert.ToString(nud_l1.Value) == "0") ||
-            (Convert.ToString(nud_l2.Value) == "0") ||
-            (Convert.ToString(nud_l3.Value) == "0") ||
-            (Convert.ToString(nud_w1.Value) == "0") ||
-            (Convert.ToString(nud_w2.Value) == "0"))
+            if (nud_l1.Value == 0 || nud_l2.Value == 0 || nud_l3.Value == 0 ||
+            nud_w1.Value == 0 || nud_w2.Value == 0 || nud_w3.Value == 0)
             {
-                MessageBox.Show("Заполните все длины шкал!", "Ошибка",
-                MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Заполните все длины шкал и веса критериев!", "Ошибка",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
-            //Заполнение матрицы из таблицы 
+
+            // Заполнение матрицы из таблицы 
             for (int i = 0; i < 4; i++)
             {
                 for (int j = 0; j < 3; j++)
@@ -135,24 +116,36 @@ namespace MOPR9_ElectreI
                     matrix[i, j] = Convert.ToInt32(dgV_Alternativa.Rows[i].Cells[j].Value);
                 }
             }
-            //Заполнение матрицы весов критериев 
+
+            // Заполнение матрицы весов критериев 
             w[0] = 3;
             w[1] = 2;
             w[2] = 1;
-            //Заполнение матрицы длин шкал 
-            L[0] = Convert.ToInt32(nud_l1.Value);
-            L[1] = Convert.ToInt32(nud_l2.Value);
-            L[2] = Convert.ToInt32(nud_l3.Value);
+
+            // Заполнение матрицы длин шкал 
+            L[0] = Convert.ToDouble(nud_l1.Value);
+            L[1] = Convert.ToDouble(nud_l2.Value);
+            L[2] = Convert.ToDouble(nud_l3.Value);
+
+            // Вычисления
             Row_Compare_MC(matrix);
             Row_Compare_MD(matrix);
-            var n = dgV_Soglasie.RowCount;
-            var m = dgV_Soglasie.ColumnCount;
-            for (int i = 0; i < n; i++)
+
+            // Вывод результатов в интерфейс
+            for (int i = 0; i < 4; i++)
             {
-                for (int j = 0; j < m; j++)
+                for (int j = 0; j < 4; j++)
                 {
-                    dgV_Soglasie[j, i].Value = Math.Round(C_matrix[i, j], 2).ToString(); //Вывод матрицы согласия 
-                    dgV_Nesoglasie[j, i].Value = Math.Round(D_matrix[i, j], 2).ToString(); //Вывод матрицы несогласия 
+                    if (i == j)
+                    {
+                        dgV_Soglasie.Rows[i].Cells[j].Value = "-";
+                        dgV_Nesoglasie.Rows[i].Cells[j].Value = "-";
+                    }
+                    else
+                    {
+                        dgV_Soglasie.Rows[i].Cells[j].Value = Math.Round(C_matrix[i, j], 2).ToString();
+                        dgV_Nesoglasie.Rows[i].Cells[j].Value = Math.Round(D_matrix[i, j], 2).ToString();
+                    }
                 }
             }
         }
@@ -160,67 +153,85 @@ namespace MOPR9_ElectreI
         //Расчет лучшей альтернативы 
         private void button2_Click(object sender, EventArgs e)
         {
-            if (tb_sogl.Text == "" || tb_nesogl.Text == "")
+            if (string.IsNullOrWhiteSpace(tb_sogl.Text) || string.IsNullOrWhiteSpace(tb_nesogl.Text))
             {
-                MessageBox.Show("Заполните все уровни!", "Ошибка",
-                MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Заполните все уровни!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
-            //Задание уровней согласия и несогласия 
-            double a = Convert.ToDouble(tb_sogl.Text);
-            double l = Convert.ToDouble(tb_nesogl.Text);
-            int[] sum_a = new int[4];
-            int[] sum_l = new int[4];
-            var n = dgV_Soglasie.RowCount;
-            var m = dgV_Soglasie.ColumnCount;
-            for (int i = 0; i < n; i++)
-            {
-                for (int j = 0; j < m; j++)
-                {
-                    if (Convert.ToDouble(dgV_Soglasie[j, i].Value) == a)
-                    {
-                        dgV_Soglasie[j, i].Style.BackColor = Color.Green;
-                        sum_a[i] += 1;
-                    }
-                    if (Convert.ToDouble(dgV_Nesoglasie[j, i].Value) == l)
-                    {
-                        dgV_Nesoglasie[j, i].Style.BackColor = Color.Green;
-                        sum_l[i] += 1;
-                    }
-                }
-            }
-            int max1 = sum_a[0];
-            int max2 = sum_l[0];
-            int maxind1 = 0;
-            int maxind2 = 0;
+
+            // Задание порогов: альфа (согласие) и бета (несогласие)
+            double alpha = Convert.ToDouble(tb_sogl.Text);
+            double beta = Convert.ToDouble(tb_nesogl.Text);
+
+            // Матрица доминирования: true, если альтернатива i доминирует над j
+            bool[,] dom_matrix = new bool[4, 4];
+
+            // Сброс цвета ячеек перед расчетом
             for (int i = 0; i < 4; i++)
             {
-                if (sum_a[i] > max1)
+                for (int j = 0; j < 4; j++)
                 {
-                    max1 = sum_a[i];
-                    maxind1 = i;
-                }
-                if (sum_l[i] > max2)
-                {
-                    max2 = sum_l[i];
-                    maxind2 = i;
+                    dgV_Soglasie[j, i].Style.BackColor = Color.White;
+                    dgV_Nesoglasie[j, i].Style.BackColor = Color.White;
                 }
             }
-            if (maxind1 == maxind2)
+
+            // 1. Построение отношения доминирования
+            for (int i = 0; i < 4; i++)
             {
-                label_result.Text = "";
-                if (maxind1 == 0)
-                    label_result.Text += "Наилучшая альтернатива - A";
-                if (maxind1 == 1)
-                    label_result.Text += "Наилучшая альтернатива - B";
-                if (maxind1 == 2)
-                    label_result.Text += "Наилучшая альтернатива - C";
-                if (maxind1 == 3)
-                    label_result.Text += "Наилучшая альтернатива - D";
+                for (int j = 0; j < 4; j++)
+                {
+                    if (i == j) continue; // Пропускаем диагональ
+
+                    // Проверка согласия (>= alpha) и несогласия (<= beta)
+                    if (C_matrix[i, j] >= alpha && D_matrix[i, j] <= beta)
+                    {
+                        dom_matrix[i, j] = true;
+
+                        // Подсвечиваем ячейки, которые выполнили условия доминирования
+                        dgV_Soglasie[j, i].Style.BackColor = Color.LightGreen;
+                        dgV_Nesoglasie[j, i].Style.BackColor = Color.LightGreen;
+                    }
+                }
             }
-            else label_result.Text = "Необходимо продолжить \nвычисления." +
-            "На данный момент \n" +
-            "НЕТ лучшей альтернативы.";
+
+            // 2. Поиск недоминируемых альтернатив (Ядро)
+            // Альтернатива i входит в ядро, если никто НЕ доминирует над ней (нет true в столбце i)
+            List<string> bestAlternatives = new List<string>();
+            string[] names = { "A", "B", "C", "D" };
+
+            for (int j = 0; j < 4; j++) // Проверяем каждую альтернативу j
+            {
+                bool isDominated = false;
+                for (int i = 0; i < 4; i++) // Проверяем, доминирует ли кто-то над ней
+                {
+                    if (dom_matrix[i, j])
+                    {
+                        isDominated = true;
+                        break;
+                    }
+                }
+
+                // Если никто не доминирует над j, она идет в ядро
+                if (!isDominated)
+                {
+                    bestAlternatives.Add(names[j]);
+                }
+            }
+
+            // 3. Вывод результатов
+            if (bestAlternatives.Count == 1)
+            {
+                label_result.Text = $"Наилучшая альтернатива - {bestAlternatives[0]}";
+            }
+            else if (bestAlternatives.Count > 1 && bestAlternatives.Count < 4)
+            {
+                label_result.Text = $"Выделено ядро альтернатив: {string.Join(", ", bestAlternatives)}.\nНеобходимо сузить пороги.";
+            }
+            else
+            {
+                label_result.Text = "Решений нет (все альтернативы доминируют друг друга\nили пороги слишком жесткие).";
+            }
         }
 
         private void tb_sogl_KeyPress(object sender, KeyPressEventArgs e)
@@ -243,11 +254,6 @@ namespace MOPR9_ElectreI
                     e.Handled = true;
                 }
             }
-        }
-
-        private void button1_Click(object sender, EventArgs e)
-        {
-
         }
     }
 }
